@@ -14,20 +14,21 @@ Covers the most common non-obvious mobile browser behaviors that break real layo
 iOS exposes the region obscured by hardware (notch, Dynamic Island, home indicator) and browser chrome (address bar, bottom toolbar) as CSS env variables. They only work when `viewport-fit=cover` is set.
 
 **Required meta tag:**
+
 ```html
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 ```
 
 Without it, all `env(safe-area-inset-*)` values resolve to `0`.
 
 ### Variables
 
-| Variable | Covers |
-|---|---|
-| `env(safe-area-inset-top)` | Notch / Dynamic Island / top toolbar |
-| `env(safe-area-inset-bottom)` | Home indicator / bottom toolbar |
-| `env(safe-area-inset-left)` | Landscape left edge |
-| `env(safe-area-inset-right)` | Landscape right edge |
+| Variable                      | Covers                               |
+| ----------------------------- | ------------------------------------ |
+| `env(safe-area-inset-top)`    | Notch / Dynamic Island / top toolbar |
+| `env(safe-area-inset-bottom)` | Home indicator / bottom toolbar      |
+| `env(safe-area-inset-left)`   | Landscape left edge                  |
+| `env(safe-area-inset-right)`  | Landscape right edge                 |
 
 ### Sticky/Fixed Header
 
@@ -36,14 +37,15 @@ header {
   position: sticky; /* or fixed */
   top: 0;
   padding-top: constant(safe-area-inset-top); /* iOS 11.0–11.2 */
-  padding-top: env(safe-area-inset-top);      /* iOS 11.2+ */
+  padding-top: env(safe-area-inset-top); /* iOS 11.2+ */
 }
 ```
 
 ### Bottom Bar / Navigation
 
 ```css
-.bottom-nav, .sticky-footer {
+.bottom-nav,
+.sticky-footer {
   position: fixed;
   bottom: 0;
   padding-bottom: constant(safe-area-inset-bottom);
@@ -72,15 +74,23 @@ When you can't modify the element directly:
 ```
 
 ```css
-#safe-top, #safe-bottom {
+#safe-top,
+#safe-bottom {
   position: fixed;
-  left: 0; right: 0;
+  right: 0;
+  left: 0;
   z-index: 9999;
-  pointer-events: none;
   background: var(--color-bg); /* match the adjacent element */
+  pointer-events: none;
 }
-#safe-top    { top: 0;    height: env(safe-area-inset-top); }
-#safe-bottom { bottom: 0; height: env(safe-area-inset-bottom); }
+#safe-top {
+  top: 0;
+  height: env(safe-area-inset-top);
+}
+#safe-bottom {
+  bottom: 0;
+  height: env(safe-area-inset-bottom);
+}
 ```
 
 ---
@@ -93,22 +103,24 @@ When you can't modify the element directly:
 
 ```css
 /* ❌ Too tall on mobile */
-.hero { height: 100vh; }
+.hero {
+  height: 100vh;
+}
 
 /* ✅ Adapts to visible area */
 .hero {
-  height: 100vh;   /* fallback */
-  height: 100dvh;  /* override where supported */
+  height: 100vh; /* fallback */
+  height: 100dvh; /* override where supported */
 }
 ```
 
 ### Unit Reference
 
-| Unit | Behavior | Best For |
-|---|---|---|
-| `svh` (Small) | Toolbars fully visible — minimum height | Modals, overlays (never clips) |
-| `dvh` (Dynamic) | Animates as toolbars show/hide | Heroes, full-screen sections |
-| `lvh` (Large) | Toolbars hidden — maximum height | Immersive/scroll-triggered layouts |
+| Unit            | Behavior                                | Best For                           |
+| --------------- | --------------------------------------- | ---------------------------------- |
+| `svh` (Small)   | Toolbars fully visible — minimum height | Modals, overlays (never clips)     |
+| `dvh` (Dynamic) | Animates as toolbars show/hide          | Heroes, full-screen sections       |
+| `lvh` (Large)   | Toolbars hidden — maximum height        | Immersive/scroll-triggered layouts |
 
 Same logic applies to width: `svw` / `dvw` / `lvw`.
 
@@ -119,7 +131,9 @@ Same logic applies to width: `svw` / `dvw` / `lvw`.
 iOS Safari auto-zooms when any `<input>`, `<select>`, or `<textarea>` has `font-size < 16px`.
 
 ```css
-input, select, textarea {
+input,
+select,
+textarea {
   font-size: max(1rem, 16px);
 }
 ```
@@ -134,7 +148,7 @@ input, select, textarea {
 .scroll-container {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch; /* momentum scroll, pre-iOS 13 */
-  overscroll-behavior: contain;      /* prevent scroll chaining to parent */
+  overscroll-behavior: contain; /* prevent scroll chaining to parent */
 }
 ```
 
@@ -160,7 +174,7 @@ Any ancestor with `transform`, `filter`, `perspective`, or `will-change: transfo
 
 ```javascript
 // JS portal pattern — escape transformed ancestors
-document.body.appendChild(modalElement);
+document.body.appendChild(modalElement)
 ```
 
 For CSS animations, prefer `opacity` and `clip-path` over `transform` on ancestor elements when fixed descendants are involved.
@@ -176,12 +190,18 @@ For CSS animations, prefer `opacity` and `clip-path` over `transform` on ancesto
 }
 
 /* Replace with intentional active feedback */
-button, a, [role="button"] {
-  transition: opacity 150ms ease, transform 100ms ease;
+button,
+a,
+[role='button'] {
+  transition:
+    opacity 150ms ease,
+    transform 100ms ease;
 }
-button:active, a:active, [role="button"]:active {
-  opacity: 0.7;
+button:active,
+a:active,
+[role='button']:active {
   transform: scale(0.97);
+  opacity: 0.7;
 }
 ```
 
@@ -193,9 +213,9 @@ When the virtual keyboard appears, the viewport shrinks. Bottom-anchored inputs 
 
 ```css
 .view {
-  height: 100dvh; /* shrinks when keyboard appears */
   display: flex;
   flex-direction: column;
+  height: 100dvh; /* shrinks when keyboard appears */
 }
 .messages {
   flex: 1;
@@ -220,13 +240,19 @@ CSS `:hover` sticks on touch after a tap. Wrap all hover styles in a media query
 ```css
 /* Only apply to devices with real hover (mouse/trackpad) */
 @media (hover: hover) and (pointer: fine) {
-  .card:hover { box-shadow: var(--shadow-lg); }
-  .nav-item:hover .dropdown { display: block; }
+  .card:hover {
+    box-shadow: var(--shadow-lg);
+  }
+  .nav-item:hover .dropdown {
+    display: block;
+  }
 }
 
 /* Touch fallback */
 @media (hover: none) {
-  .nav-item:focus-within .dropdown { display: block; }
+  .nav-item:focus-within .dropdown {
+    display: block;
+  }
 }
 ```
 
@@ -249,12 +275,16 @@ html {
 Without this, browser-rendered controls (inputs, selects, scrollbars, date pickers) stay in light mode even on dark-themed sites.
 
 ```html
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light dark" />
 ```
 
 ```css
-:root { color-scheme: light dark; }
-[data-theme="dark"] { color-scheme: dark; }
+:root {
+  color-scheme: light dark;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+}
 ```
 
 ---
@@ -265,15 +295,19 @@ Without this, browser-rendered controls (inputs, selects, scrollbars, date picke
 
 ```css
 /* ❌ Never blanket-apply */
-* { will-change: transform; }
+* {
+  will-change: transform;
+}
 
 /* ✅ Add before animation, remove after */
-.animating { will-change: transform, opacity; }
+.animating {
+  will-change: transform, opacity;
+}
 ```
 
 ```javascript
-el.classList.add('animating');
-el.addEventListener('transitionend', () => el.classList.remove('animating'), { once: true });
+el.classList.add('animating')
+el.addEventListener('transitionend', () => el.classList.remove('animating'), { once: true })
 ```
 
 ---

@@ -1,52 +1,50 @@
 ---
-import type { Alternate } from '../utils/i18n';
-import { locales } from '../i18n/slugs';
+import type { Alternate } from '../utils/i18n'
+import { locales } from '../i18n/slugs'
 
 interface Props {
-  alternates: Alternate[];
-  currentLang: string;
+  alternates: Alternate[]
+  currentLang: string
 }
 
-const { alternates, currentLang } = Astro.props;
+const { alternates, currentLang } = Astro.props
 
 // Helper to get a human-readable name
 const langNames: Record<string, string> = {
   en: 'English',
-  de: 'Deutsch'
-};
+  de: 'Deutsch',
+}
 
 function getLabel(alt: Alternate): string {
-  const name = langNames[alt.lang] || alt.lang;
-  if (alt.fallbackType === 'direct') return name;
+  const name = langNames[alt.lang] || alt.lang
+  if (alt.fallbackType === 'direct') return name
   if (alt.fallbackType === 'section') {
     // We could localize '(blog)' based on currentLang or alt.lang
-    const sectionName = alt.section === 'blog' && alt.lang === 'de' ? 'Blog' : alt.section;
-    return `${name} (${sectionName})`;
+    const sectionName = alt.section === 'blog' && alt.lang === 'de' ? 'Blog' : alt.section
+    return `${name} (${sectionName})`
   }
-  return `${name} (Home)`;
+  return `${name} (Home)`
 }
 ---
 
 <nav class="language-switcher flex gap-4 text-sm font-medium">
-  {locales.map(lang => {
-    if (lang === currentLang) {
+  {
+    locales.map((lang) => {
+      if (lang === currentLang) {
+        return <span class="border-b-2 border-blue-800 pb-1 font-bold text-blue-800">{langNames[lang]}</span>
+      }
+      const alt = alternates.find((a) => a.lang === lang)
+      if (!alt) return null
+
       return (
-        <span class="text-blue-800 font-bold border-b-2 border-blue-800 pb-1">
-          {langNames[lang]}
-        </span>
-      );
-    }
-    const alt = alternates.find(a => a.lang === lang);
-    if (!alt) return null;
-    
-    return (
-      <a 
-        href={alt.url} 
-        class="text-gray-600 hover:text-blue-600 transition pb-1"
-        title={`Switch to ${langNames[lang]}`}
-      >
-        {getLabel(alt)}
-      </a>
-    );
-  })}
+        <a
+          href={alt.url}
+          class="pb-1 text-gray-600 transition hover:text-blue-600"
+          title={`Switch to ${langNames[lang]}`}
+        >
+          {getLabel(alt)}
+        </a>
+      )
+    })
+  }
 </nav>

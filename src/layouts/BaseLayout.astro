@@ -1,52 +1,50 @@
 ---
-import type { Alternate } from '../utils/i18n';
-import LanguageSwitcher from '../components/LanguageSwitcher.astro';
-import LanguageBanner from '../components/LanguageBanner.astro';
+import type { Alternate } from '../utils/i18n'
+import LanguageSwitcher from '../components/LanguageSwitcher.astro'
+import LanguageBanner from '../components/LanguageBanner.astro'
 
 // Add the global css from Tailwind 4
-import '../styles/global.css';
+import '../styles/global.css'
 
 interface Props {
-  title: string;
-  lang: string;
-  alternates: Alternate[];
+  title: string
+  lang: string
+  alternates: Alternate[]
 }
 
-const { title, lang, alternates } = Astro.props;
+const { title, lang, alternates } = Astro.props
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang={lang}>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{title}</title>
-  
-  {/* Inject hreflang links based on alternates array */}
-  <link rel="alternate" hreflang="x-default" href="https://example.com/" />
-  {alternates.map(alt => (
-    <link rel="alternate" hreflang={alt.lang} href={`https://example.com${alt.url}`} />
-  ))}
-  <link rel="alternate" hreflang={lang} href={`https://example.com${Astro.url.pathname}`} />
-</head>
-<body class="bg-gray-50 text-gray-900 font-sans">
-  <LanguageBanner alternates={alternates} currentLang={lang} />
-  
-  <header class="bg-white border-b border-gray-200">
-    <div class="container mx-auto px-4 h-16 flex items-center justify-between">
-      <a href={`/${lang}/`} class="font-bold text-xl tracking-tight">I18n Starter</a>
-      <LanguageSwitcher alternates={alternates} currentLang={lang} />
-    </div>
-  </header>
-  
-  <main class="min-h-screen">
-    <slot />
-  </main>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
 
-  <footer class="bg-white border-t border-gray-200 py-8 mt-12 text-center text-gray-500 text-sm">
-    <div class="container mx-auto">
-      &copy; {new Date().getFullYear()} Astro I18n Starter
-    </div>
-  </footer>
-</body>
+    {/* Inject hreflang links based on alternates array */}
+    <link rel="alternate" hreflang="x-default" href="https://example.com/" />
+    {alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={`https://example.com${alt.url}`} />)}
+    <link rel="alternate" hreflang={lang} href={`https://example.com${Astro.url.pathname}`} />
+  </head>
+  <body class="bg-gray-50 font-sans text-gray-900">
+    <LanguageBanner alternates={alternates} currentLang={lang} />
+
+    <header class="border-b border-gray-200 bg-white">
+      <div class="container mx-auto flex h-16 items-center justify-between px-4">
+        <a href={`/${lang}/`} class="text-xl font-bold tracking-tight">I18n Starter</a>
+        <LanguageSwitcher alternates={alternates} currentLang={lang} />
+      </div>
+    </header>
+
+    <main class="min-h-screen">
+      <slot />
+    </main>
+
+    <footer class="mt-12 border-t border-gray-200 bg-white py-8 text-center text-sm text-gray-500">
+      <div class="container mx-auto">
+        &copy; {new Date().getFullYear()} Astro I18n Starter
+      </div>
+    </footer>
+  </body>
 </html>

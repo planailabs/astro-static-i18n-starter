@@ -1,47 +1,51 @@
 ---
-import { getCollection } from 'astro:content';
-import { locales, type SupportedLocale } from '../../../i18n/slugs';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { buildAlternates } from '../../../utils/i18n';
-import { buildBlogSlug } from '../../../utils/blog-slugs';
+import { getCollection } from 'astro:content'
+import { locales, type SupportedLocale } from '../../../i18n/slugs'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import { buildAlternates } from '../../../utils/i18n'
+import { buildBlogSlug } from '../../../utils/blog-slugs'
 
 export function getStaticPaths() {
   return locales.map((lang) => ({
     params: { lang },
-  }));
+  }))
 }
 
-const { lang } = Astro.params as { lang: SupportedLocale };
-const alternates = buildAlternates(lang, `/${lang}/blog/`, 'blog');
+const { lang } = Astro.params as { lang: SupportedLocale }
+const alternates = buildAlternates(lang, `/${lang}/blog/`, 'blog')
 
 // Fetch all posts for this language
-const allPosts = await getCollection('blog');
-const localePosts = allPosts.filter(p => p.id.startsWith(`${lang}/`));
+const allPosts = await getCollection('blog')
+const localePosts = allPosts.filter((p) => p.id.startsWith(`${lang}/`))
 
 // Sort by date descending
-localePosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+localePosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
 ---
 
 <BaseLayout lang={lang} title={`Blog - ${lang.toUpperCase()}`} alternates={alternates}>
   <div class="container mx-auto px-4 py-12">
-    <h1 class="text-4xl font-bold mb-8">
+    <h1 class="mb-8 text-4xl font-bold">
       {lang === 'de' ? 'Unser Blog' : 'Our Blog'}
     </h1>
     <div class="grid gap-6">
-      {localePosts.map((post) => (
-        <article class="p-6 bg-white rounded-lg shadow">
-          <h2 class="text-2xl font-semibold mb-2">
-            <a href={`/${lang}/blog/${buildBlogSlug(post, lang)}/`} class="hover:text-blue-600">
-              {post.data.title}
-            </a>
-          </h2>
-          <p class="text-gray-600 mb-4">{post.data.description}</p>
-          <time class="text-sm text-gray-500">{post.data.pubDate.toLocaleDateString(lang)}</time>
-        </article>
-      ))}
-      {localePosts.length === 0 && (
-        <p>{lang === 'de' ? 'Noch keine Beiträge vorhanden.' : 'No posts available yet.'}</p>
-      )}
+      {
+        localePosts.map((post) => (
+          <article class="rounded-lg bg-white p-6 shadow">
+            <h2 class="mb-2 text-2xl font-semibold">
+              <a href={`/${lang}/blog/${buildBlogSlug(post, lang)}/`} class="hover:text-blue-600">
+                {post.data.title}
+              </a>
+            </h2>
+            <p class="mb-4 text-gray-600">{post.data.description}</p>
+            <time class="text-sm text-gray-500">{post.data.pubDate.toLocaleDateString(lang)}</time>
+          </article>
+        ))
+      }
+      {
+        localePosts.length === 0 && (
+          <p>{lang === 'de' ? 'Noch keine Beiträge vorhanden.' : 'No posts available yet.'}</p>
+        )
+      }
     </div>
   </div>
 </BaseLayout>

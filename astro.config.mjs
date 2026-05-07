@@ -1,10 +1,10 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig } from 'astro/config'
 
-import mdx from '@astrojs/mdx';
-import sitemap from '@astrojs/sitemap';
-import tailwindcss from '@tailwindcss/vite';
-import compress from 'astro-compress';
+import mdx from '@astrojs/mdx'
+import sitemap from '@astrojs/sitemap'
+import tailwindcss from '@tailwindcss/vite'
+import compress from 'astro-compress'
 
 // https://astro.build/config
 export default defineConfig({
@@ -43,4 +43,4 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   trailingSlash: 'always',
-});
+})

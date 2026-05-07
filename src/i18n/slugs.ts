@@ -1,8 +1,8 @@
-export type SectionKey = 'blog' | 'services' | 'projects' | 'about';
-export type SupportedLocale = 'en' | 'de';
+export type SectionKey = 'blog' | 'services' | 'projects' | 'about'
+export type SupportedLocale = 'en' | 'de'
 
-export const locales: SupportedLocale[] = ['en', 'de'];
-export const defaultLocale: SupportedLocale = 'en';
+export const locales: SupportedLocale[] = ['en', 'de']
+export const defaultLocale: SupportedLocale = 'en'
 
 export const sectionHomeMap: Record<SectionKey, Record<SupportedLocale, string | null>> = {
   blog: {
@@ -21,4 +21,4 @@ export const sectionHomeMap: Record<SectionKey, Record<SupportedLocale, string |
     en: '/en/about-us/',
     de: '/de/ueber-uns/',
   },
-};
+}

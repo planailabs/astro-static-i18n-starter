@@ -1,15 +1,15 @@
 ---
-import type { Alternate } from '../utils/i18n';
+import type { Alternate } from '../utils/i18n'
 
 interface Props {
-  alternates: Alternate[];
-  currentLang: string;
+  alternates: Alternate[]
+  currentLang: string
 }
 
-const { alternates, currentLang } = Astro.props;
+const { alternates, currentLang } = Astro.props
 ---
 
-<div id="language-banner" class="hidden bg-blue-50 border-b border-blue-100 p-4 text-sm text-center">
+<div id="language-banner" class="hidden border-b border-blue-100 bg-blue-50 p-4 text-center text-sm">
   <div class="container mx-auto flex items-center justify-between">
     <p id="banner-message" class="text-blue-900"></p>
     <div class="flex gap-4">
@@ -21,59 +21,59 @@ const { alternates, currentLang } = Astro.props;
 
 <script is:inline define:vars={{ alternates, currentLang }}>
   document.addEventListener('DOMContentLoaded', () => {
-    const banner = document.getElementById('language-banner');
-    const message = document.getElementById('banner-message');
-    const link = document.getElementById('banner-link');
-    const closeBtn = document.getElementById('banner-close');
+    const banner = document.getElementById('language-banner')
+    const message = document.getElementById('banner-message')
+    const link = document.getElementById('banner-link')
+    const closeBtn = document.getElementById('banner-close')
 
-    if (!banner || !message || !link || !closeBtn) return;
+    if (!banner || !message || !link || !closeBtn) return
 
     // Check if dismissed
-    if (sessionStorage.getItem('lang-banner-dismissed')) return;
+    if (sessionStorage.getItem('lang-banner-dismissed')) return
 
     // Detect browser language
-    const userLangStr = navigator.language || navigator.userLanguage;
-    const userLang = userLangStr.split('-')[0];
+    const userLangStr = navigator.language || navigator.userLanguage
+    const userLang = userLangStr.split('-')[0]
 
     // If browser language matches current language, do nothing
-    if (userLang === currentLang) return;
+    if (userLang === currentLang) return
 
     // Find if we have an alternate for the browser language
-    const alt = alternates.find(a => a.lang === userLang);
-    if (!alt) return;
+    const alt = alternates.find((a) => a.lang === userLang)
+    if (!alt) return
 
     // Set text based on fallback type
-    let msgText = '';
-    let linkText = '';
-    const langName = userLang.toUpperCase();
+    let msgText = ''
+    let linkText = ''
+    const langName = userLang.toUpperCase()
 
     if (alt.fallbackType === 'direct') {
-      msgText = `This page is available in ${langName}.`;
-      linkText = `Switch to ${langName}`;
+      msgText = `This page is available in ${langName}.`
+      linkText = `Switch to ${langName}`
     } else if (alt.fallbackType === 'section') {
-      msgText = `This content is not available in ${langName}.`;
-      linkText = `Go to ${langName} ${alt.section}`;
+      msgText = `This content is not available in ${langName}.`
+      linkText = `Go to ${langName} ${alt.section}`
     } else {
-      msgText = `This page is not available in ${langName}.`;
-      linkText = `Go to ${langName} Home`;
+      msgText = `This page is not available in ${langName}.`
+      linkText = `Go to ${langName} Home`
     }
 
-    message.textContent = msgText;
-    link.textContent = linkText;
-    link.href = alt.url;
+    message.textContent = msgText
+    link.textContent = linkText
+    link.href = alt.url
 
-    banner.classList.remove('hidden');
+    banner.classList.remove('hidden')
 
     // On click/close, dismiss
     const dismiss = () => {
-      sessionStorage.setItem('lang-banner-dismissed', 'true');
-      banner.classList.add('hidden');
-    };
+      sessionStorage.setItem('lang-banner-dismissed', 'true')
+      banner.classList.add('hidden')
+    }
 
-    closeBtn.addEventListener('click', dismiss);
+    closeBtn.addEventListener('click', dismiss)
     link.addEventListener('click', () => {
-      sessionStorage.setItem('preferred-lang', userLang);
-      dismiss();
-    });
-  });
+      sessionStorage.setItem('preferred-lang', userLang)
+      dismiss()
+    })
+  })
 </script>

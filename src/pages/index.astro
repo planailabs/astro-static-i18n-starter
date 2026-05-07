@@ -1,44 +1,50 @@
 ---
-import { locales } from '../i18n/slugs';
+import { locales } from '../i18n/slugs'
 // Canonical Root Chooser / Landing Page
 // As per skills: "Root logic must be implemented in src/pages/index.* without relying on runtime server APIs in static mode."
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Choose your language</title>
-  {/* Add x-default hreflang pointing to here, and specific hreflangs for the prefixed homes */}
-  <link rel="alternate" hreflang="x-default" href="https://example.com/" />
-  {locales.map(lang => (
-    <link rel="alternate" hreflang={lang} href={`https://example.com/${lang}/`} />
-  ))}
-  <script is:inline>
-    // Simple client-side language detection and redirect
-    var userLang = navigator.language || navigator.userLanguage;
-    var langCode = userLang.split('-')[0];
-    var supportedLocales = ['en', 'de'];
-    
-    // Check if user has a preferred language saved
-    var savedLang = sessionStorage.getItem('preferred-lang');
-    if (savedLang && supportedLocales.includes(savedLang)) {
-      window.location.replace('/' + savedLang + '/');
-    } else if (supportedLocales.includes(langCode)) {
-      window.location.replace('/' + langCode + '/');
-    } else {
-      window.location.replace('/en/');
-    }
-  </script>
-</head>
-<body class="bg-gray-50 flex items-center justify-center min-h-screen">
-  <div class="text-center p-8 bg-white rounded-lg shadow-md">
-    <h1 class="text-2xl font-bold mb-6">Choose your language</h1>
-    <div class="flex gap-4 justify-center">
-      <a href="/en/" class="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition" onclick="sessionStorage.setItem('preferred-lang', 'en')">English</a>
-      <a href="/de/" class="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition" onclick="sessionStorage.setItem('preferred-lang', 'de')">Deutsch</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choose your language</title>
+    {/* Add x-default hreflang pointing to here, and specific hreflangs for the prefixed homes */}
+    <link rel="alternate" hreflang="x-default" href="https://example.com/" />
+    {locales.map((lang) => <link rel="alternate" hreflang={lang} href={`https://example.com/${lang}/`} />)}
+    <script is:inline>
+      // Simple client-side language detection and redirect
+      var userLang = navigator.language || navigator.userLanguage
+      var langCode = userLang.split('-')[0]
+      var supportedLocales = ['en', 'de']
+
+      // Check if user has a preferred language saved
+      var savedLang = sessionStorage.getItem('preferred-lang')
+      if (savedLang && supportedLocales.includes(savedLang)) {
+        window.location.replace('/' + savedLang + '/')
+      } else if (supportedLocales.includes(langCode)) {
+        window.location.replace('/' + langCode + '/')
+      } else {
+        window.location.replace('/en/')
+      }
+    </script>
+  </head>
+  <body class="flex min-h-screen items-center justify-center bg-gray-50">
+    <div class="rounded-lg bg-white p-8 text-center shadow-md">
+      <h1 class="mb-6 text-2xl font-bold">Choose your language</h1>
+      <div class="flex justify-center gap-4">
+        <a
+          href="/en/"
+          class="rounded bg-blue-600 px-6 py-2 text-white transition hover:bg-blue-700"
+          onclick="sessionStorage.setItem('preferred-lang', 'en')">English</a
+        >
+        <a
+          href="/de/"
+          class="rounded bg-blue-600 px-6 py-2 text-white transition hover:bg-blue-700"
+          onclick="sessionStorage.setItem('preferred-lang', 'de')">Deutsch</a
+        >
+      </div>
     </div>
-  </div>
-</body>
+  </body>
 </html>

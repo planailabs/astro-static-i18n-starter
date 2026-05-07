@@ -1,55 +1,57 @@
 ---
-import { getCollection, render } from 'astro:content';
-import { locales, type SupportedLocale } from '../../../i18n/slugs';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { buildAlternates } from '../../../utils/i18n';
-import { buildBlogSlug } from '../../../utils/blog-slugs';
+import { getCollection, render } from 'astro:content'
+import { locales, type SupportedLocale } from '../../../i18n/slugs'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import { buildAlternates } from '../../../utils/i18n'
+import { buildBlogSlug } from '../../../utils/blog-slugs'
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  const paths: any[] = [];
+  const posts = await getCollection('blog')
+  const paths: any[] = []
 
   for (const lang of locales) {
-    const localePosts = posts.filter(p => p.id.startsWith(`${lang}/`));
-    
+    const localePosts = posts.filter((p) => p.id.startsWith(`${lang}/`))
+
     for (const post of localePosts) {
-      const slug = buildBlogSlug(post, lang);
-      
+      const slug = buildBlogSlug(post, lang)
+
       // Find twins across all locales
-      const translations: Partial<Record<SupportedLocale, string>> = {};
-      
+      const translations: Partial<Record<SupportedLocale, string>> = {}
+
       for (const targetLang of locales) {
-        if (targetLang === lang) continue;
-        
-        const twin = posts.find(p => p.id.startsWith(`${targetLang}/`) && p.data.translationKey === post.data.translationKey);
+        if (targetLang === lang) continue
+
+        const twin = posts.find(
+          (p) => p.id.startsWith(`${targetLang}/`) && p.data.translationKey === post.data.translationKey,
+        )
         if (twin) {
-          translations[targetLang] = `/${targetLang}/blog/${buildBlogSlug(twin, targetLang)}/`;
+          translations[targetLang] = `/${targetLang}/blog/${buildBlogSlug(twin, targetLang)}/`
         }
       }
 
       paths.push({
         params: { lang, slug },
         props: { post, translations },
-      });
+      })
     }
   }
 
-  return paths;
+  return paths
 }
 
-const { lang } = Astro.params as { lang: SupportedLocale };
-const { post, translations } = Astro.props;
+const { lang } = Astro.params as { lang: SupportedLocale }
+const { post, translations } = Astro.props
 
-const currentUrl = `/${lang}/blog/${buildBlogSlug(post, lang)}/`;
-const alternates = buildAlternates(lang, currentUrl, 'blog', translations);
+const currentUrl = `/${lang}/blog/${buildBlogSlug(post, lang)}/`
+const alternates = buildAlternates(lang, currentUrl, 'blog', translations)
 
-const { Content } = await render(post);
+const { Content } = await render(post)
 ---
 
 <BaseLayout lang={lang} title={post.data.title} alternates={alternates}>
-  <article class="container mx-auto px-4 py-12 max-w-3xl prose prose-lg">
-    <h1 class="text-4xl font-bold mb-4">{post.data.title}</h1>
-    <div class="text-gray-500 mb-8">
+  <article class="prose prose-lg container mx-auto max-w-3xl px-4 py-12">
+    <h1 class="mb-4 text-4xl font-bold">{post.data.title}</h1>
+    <div class="mb-8 text-gray-500">
       <time>{post.data.pubDate.toLocaleDateString(lang)}</time>
     </div>
     <Content />
