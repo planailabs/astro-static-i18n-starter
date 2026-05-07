@@ -12,7 +12,10 @@ export function getStaticPaths() {
 }
 
 const { lang } = Astro.params as { lang: SupportedLocale }
-const alternates = buildAlternates(lang, `/${lang}/blog/`, 'blog')
+const alternates = buildAlternates(lang, `/${lang}/blog/`, 'blog', {
+  en: '/en/blog/',
+  de: '/de/blog/',
+})
 
 // Fetch all posts for this language
 const allPosts = await getCollection('blog')

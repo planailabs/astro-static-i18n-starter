@@ -15,6 +15,7 @@ export function getSectionFallbackUrl(lang: SupportedLocale, section: SectionKey
 }
 
 export function getHomeFallbackUrl(lang: SupportedLocale): string {
+  if (lang === 'en') return '/'
   return `/${lang}/`
 }
 

@@ -11,7 +11,7 @@ export function getStaticPaths() {
 
 const { lang } = Astro.params as { lang: SupportedLocale }
 const alternates = buildAlternates(lang, `/${lang}/`, undefined, {
-  en: '/en/',
+  en: '/',
   de: '/de/',
 })
 ---
