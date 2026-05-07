@@ -7,6 +7,14 @@ description: Production fixes for mobile browser quirks — iOS safe areas, view
 
 Covers the most common non-obvious mobile browser behaviors that break real layouts.
 
+## Check These Files First
+
+- `src/layouts/BaseLayout.astro` for viewport meta, global page structure, header/footer layout, and RSS/SEO head tags.
+- `src/styles/global.css` for global Tailwind imports and any shared CSS variables or viewport rules.
+- `src/components/LanguageSwitcher.astro` for compact header navigation behavior.
+- `src/components/LanguageBanner.astro` for dismissible top banner layout and client-side behavior.
+- Route files under `src/pages/` for page-level spacing and content width decisions.
+
 ---
 
 ## 1. iOS Safe Area Insets

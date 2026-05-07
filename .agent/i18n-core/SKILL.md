@@ -1,4 +1,9 @@
-# Astro I18n Core – SKILL
+---
+name: astro-i18n-core
+description: Use before changing Astro locale configuration, home routing, hreflang/canonical tags, language switcher behavior, language banner behavior, or sitemap i18n behavior in this starter.
+---
+
+# Astro I18n Core
 
 > Source of truth is always the **actual project config**: `astro.config.mjs`, `_redirects`, `slugs.ts`, content collections. When in doubt: **read config or ask the user**.
 
@@ -7,17 +12,26 @@
 - Support **multiple locales** (2+), arbitrary default locale, and per-locale URL structure.
 - Keep **Root `/` semantics explicit** (usually default language home).
 - Ensure **SEO-safe** i18n: no duplicate homes, clear `hreflang`, consistent trailing slashes.
-- Allow clean `src/` structure that scales with more languages.[web:6]
+- Allow clean `src/` structure that scales with more languages.
 
-## Always Check / Ask First
+## Check These Files First
 
-- Read `astro.config.mjs`:
+- `astro.config.mjs`
   - `i18n.defaultLocale`
   - `i18n.locales`
   - `i18n.routing.prefixDefaultLocale`
   - `i18n.routing.redirectToDefaultLocale`
-- Read `_redirects` for domain-level rules.
-- Read `src/i18n/slugs.ts` (or similar) for **slug + section definitions**.
+- `public/_redirects` for deploy-level canonical redirects.
+- `src/i18n/slugs.ts` for locale, section, and URL definitions.
+- `src/i18n/ui.ts` for locale labels, section labels, banner text, and feed labels.
+- `src/utils/i18n.ts` for fallback, canonical, absolute URL, and SEO link helpers.
+- `src/layouts/BaseLayout.astro` for canonical, RSS, and `hreflang` output.
+- `src/components/LanguageSwitcher.astro` and `src/components/LanguageBanner.astro` for UI behavior.
+- `src/pages/index.astro` and `src/pages/[lang]/index.astro` for root/default-locale home behavior.
+- `src/pages/[lang]/blog/index.astro`, `src/pages/[lang]/blog/[...slug].astro`, and `src/pages/[lang]/rss.xml.ts` when blog URLs or feeds are involved.
+
+## Ask When Creating A New Site
+
 - If creating a new site:
   - Ask the user:
     - Which locales? Which is default?
@@ -38,7 +52,7 @@
   - If `prefixDefaultLocale: false`:
     - Default locale lives on `/...`.
     - Other locales live under `/<lang>/...`.
-  - Never assume one mode; always **read `astro.config.mjs`**.[web:6]
+  - Never assume one mode; always **read `astro.config.mjs`**.
 
 - **Root `/` Handling**
   - There should be exactly **one canonical homepage** (usually default locale).
@@ -91,10 +105,10 @@
 - **hreflang**
   - Always generate `hreflang` based on actual alternates per page.
   - Use the real target URL (whether direct, section, or home fallback).
-  - Always include an `x-default` entry (usually pointing to default-locale home).[web:8]
+  - Always include an `x-default` entry. For this starter, make it page-specific and default-locale-first when a default-locale alternate exists.
 
 - **Sitemaps**
-  - Use `@astrojs/sitemap` with `i18n` options when available.[web:93]
+  - Use `@astrojs/sitemap` with `i18n` options when available.
   - Ensure only **actually generated** pages are in the sitemap (no fallback-only paths).
 
 ## When Creating New Sites

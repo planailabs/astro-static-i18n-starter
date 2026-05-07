@@ -1,6 +1,6 @@
 ---
 import type { Alternate } from '../utils/i18n'
-import { getHomeFallbackUrl } from '../utils/i18n'
+import { buildAbsoluteUrl, buildSeoLinks, getCanonicalPath, getHomeFallbackUrl } from '../utils/i18n'
 import type { SupportedLocale } from '../i18n/slugs'
 import LanguageSwitcher from '../components/LanguageSwitcher.astro'
 import LanguageBanner from '../components/LanguageBanner.astro'
@@ -12,9 +12,16 @@ interface Props {
   title: string
   lang: SupportedLocale
   alternates: Alternate[]
+  description?: string
+  canonicalPath?: string
+  rssPath?: string
 }
 
-const { title, lang, alternates } = Astro.props
+const { title, lang, alternates, description, canonicalPath, rssPath } = Astro.props
+const site = Astro.site ?? new URL('https://example.com')
+const canonicalUrl = buildAbsoluteUrl(canonicalPath ?? getCanonicalPath(Astro.url.pathname, lang), site)
+const seoLinks = buildSeoLinks(alternates, site)
+const currentRssPath = rssPath ?? `/${lang}/rss.xml`
 ---
 
 <!doctype html>
@@ -23,11 +30,16 @@ const { title, lang, alternates } = Astro.props
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${title} RSS`}
+      href={buildAbsoluteUrl(currentRssPath, site)}
+    />
 
-    {/* Inject hreflang links based on alternates array */}
-    <link rel="alternate" hreflang="x-default" href="https://example.com/" />
-    {alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={`https://example.com${alt.url}`} />)}
-    <link rel="alternate" hreflang={lang} href={`https://example.com${Astro.url.pathname}`} />
+    {seoLinks.map((link) => <link rel="alternate" hreflang={link.hreflang} href={link.href} />)}
   </head>
   <body class="bg-gray-50 font-sans text-gray-900">
     <LanguageBanner alternates={alternates} currentLang={lang} />

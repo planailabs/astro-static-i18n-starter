@@ -9,7 +9,13 @@ const alternates = buildAlternates(lang, '/', undefined, {
 })
 ---
 
-<BaseLayout lang={lang} title={`Home - EN`} alternates={alternates}>
+<BaseLayout
+  lang={lang}
+  title="Home - EN"
+  description="Homepage for the static Astro i18n starter."
+  alternates={alternates}
+  canonicalPath="/"
+>
   <div class="container mx-auto px-4 py-12">
     <h1 class="mb-4 text-4xl font-bold">Welcome to our website</h1>
     <p class="text-lg">This is the homepage in the static Astro starter.</p>

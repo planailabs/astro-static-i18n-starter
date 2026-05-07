@@ -1,19 +1,31 @@
 ---
 import { getCollection, render } from 'astro:content'
+import type { CollectionEntry } from 'astro:content'
+import type { GetStaticPaths, InferGetStaticParamsType, InferGetStaticPropsType } from 'astro'
 import { locales, type SupportedLocale } from '../../../i18n/slugs'
 import BaseLayout from '../../../layouts/BaseLayout.astro'
 import { buildAlternates } from '../../../utils/i18n'
-import { buildBlogSlug } from '../../../utils/blog-slugs'
+import { createBlogSlugLookup } from '../../../utils/blog-slugs'
 
-export async function getStaticPaths() {
+type BlogPostPath = {
+  params: { lang: SupportedLocale; slug: string }
+  props: {
+    post: CollectionEntry<'blog'>
+    translations: Partial<Record<SupportedLocale, string>>
+  }
+}
+
+export const getStaticPaths = (async (): Promise<BlogPostPath[]> => {
   const posts = await getCollection('blog')
-  const paths: any[] = []
+  const slugLookup = createBlogSlugLookup(posts)
+  const paths: BlogPostPath[] = []
 
   for (const lang of locales) {
-    const localePosts = posts.filter((p) => p.id.startsWith(`${lang}/`))
+    const localePosts = posts.filter((p) => p.id.startsWith(`${lang}/`) && !p.data.draft)
 
     for (const post of localePosts) {
-      const slug = buildBlogSlug(post, lang)
+      const slug = slugLookup.get(post.id)
+      if (!slug) throw new Error(`Missing blog slug for "${post.id}".`)
 
       // Find twins across all locales
       const translations: Partial<Record<SupportedLocale, string>> = {}
@@ -22,10 +34,11 @@ export async function getStaticPaths() {
         if (targetLang === lang) continue
 
         const twin = posts.find(
-          (p) => p.id.startsWith(`${targetLang}/`) && p.data.translationKey === post.data.translationKey,
+          (p) =>
+            p.id.startsWith(`${targetLang}/`) && !p.data.draft && p.data.translationKey === post.data.translationKey,
         )
         if (twin) {
-          translations[targetLang] = `/${targetLang}/blog/${buildBlogSlug(twin, targetLang)}/`
+          translations[targetLang] = `/${targetLang}/blog/${slugLookup.get(twin.id)}/`
         }
       }
 
@@ -37,18 +50,27 @@ export async function getStaticPaths() {
   }
 
   return paths
-}
+}) satisfies GetStaticPaths
 
-const { lang } = Astro.params as { lang: SupportedLocale }
-const { post, translations } = Astro.props
+type Params = InferGetStaticParamsType<typeof getStaticPaths>
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
-const currentUrl = `/${lang}/blog/${buildBlogSlug(post, lang)}/`
+const { lang } = Astro.params as Params
+const { post, translations } = Astro.props as Props
+
+const currentUrl = `/${lang}/blog/${Astro.params.slug}/`
 const alternates = buildAlternates(lang, currentUrl, 'blog', translations)
 
 const { Content } = await render(post)
 ---
 
-<BaseLayout lang={lang} title={post.data.title} alternates={alternates}>
+<BaseLayout
+  lang={lang}
+  title={post.data.title}
+  description={post.data.description}
+  alternates={alternates}
+  canonicalPath={post.data.canonical ?? currentUrl}
+>
   <article class="prose prose-lg container mx-auto max-w-3xl px-4 py-12">
     <h1 class="mb-4 text-4xl font-bold">{post.data.title}</h1>
     <div class="mb-8 text-gray-500">

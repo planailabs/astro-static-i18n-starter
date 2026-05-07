@@ -1,15 +1,27 @@
-# Astro I18n Routing – SKILL
+---
+name: astro-i18n-routing
+description: Use before changing route files, translated URL mappings, default-locale root behavior, Cloudflare redirects, or fallback routing rules in this Astro i18n starter.
+---
+
+# Astro I18n Routing
 
 > **Source of truth**: `astro.config.mjs` and route files in `src/pages/`. For any routing decision: **read config or ask the user**.
 
-## 1. Read Config First
+## 1. Check These Files First
 
-- Inspect `astro.config.mjs`:
+- `astro.config.mjs`:
   - `i18n.defaultLocale` → main language.
   - `i18n.locales` → supported languages.
   - `i18n.routing.prefixDefaultLocale` → URL style.
-  - `i18n.routing.redirectToDefaultLocale` → legacy behaviour, use carefully.[web:6]
+  - `i18n.routing.redirectToDefaultLocale` → root redirect behavior.
   - `trailingSlash` → must match all generated paths.
+- `public/_redirects` for deploy-level canonical redirects such as `/en/ / 301`.
+- `src/i18n/slugs.ts` for section home URLs and supported locales.
+- `src/utils/i18n.ts` for default home fallback, canonical paths, alternates, and SEO links.
+- `src/pages/index.astro` for root `/`.
+- `src/pages/[lang]/index.astro` for localized home routes.
+- `src/pages/[lang]/blog/index.astro`, `src/pages/[lang]/blog/[...slug].astro`, and `src/pages/[lang]/rss.xml.ts` for localized blog and feed routes.
+- `src/utils/blog-slugs.ts` before changing date-based blog route shape.
 - Determine how Root `/` is defined:
   - Dedicated default-locale home page? Language chooser? Something else?
 
@@ -18,7 +30,7 @@
 - **Default pattern**
   - With `prefixDefaultLocale: true`:
     - Pages: `/<lang>/<slug>/` (e.g. `/en/about-us/`, `/it/chi-siamo/`).
-    - Root `/` is handled separately via `src/pages/index.*`.[web:62]
+    - Root `/` is handled separately via `src/pages/index.*`.
   - With `prefixDefaultLocale: false`:
     - Default locale: `/<slug>/`.
     - Other locales: `/<lang>/<slug>/`.
@@ -42,7 +54,7 @@
 
 ## 4. Cloudflare `_redirects` (Pages)
 
-- Use `_redirects` for static, path-based redirects only.[web:16]
+- Use `_redirects` for static, path-based redirects only.
 - Typical rules:
   - Apex → www:
     - `https://example.com/*    https://www.example.com/:splat    301`
@@ -69,10 +81,10 @@
 
 - For date-based blogs, use a consistent pattern:
   - `/en/blog/YYYYMMDD-N-name/` and `/it/blog/YYYYMMDD-N-name/`.
-- Construct the slug in one function (e.g. `buildBlogSlug(post)`):
+- Construct the slug through `src/utils/blog-slugs.ts`:
   - Derive `YYYYMMDD` from `pubDate`.
-  - Derive `N` from the per-day sequence or order.
-  - Derive `name` from a normalized `slug` field.[web:99]
+  - Derive `N` from explicit `sequence` or deterministic same-day order.
+  - Derive `name` from normalized `slugBase` or filename.
 - Never hardcode this pattern in multiple places; use a shared helper.
 
 ## 7. Fallback Rules (Routing-level)

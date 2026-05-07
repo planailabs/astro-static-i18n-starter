@@ -1,6 +1,25 @@
-# Astro I18n Blog & Content – SKILL
+---
+name: astro-i18n-blog
+description: Use before adding or changing localized blog content, content collection schema, blog slugs, translated blog routes, RSS feeds, or blog-specific fallback behavior in this starter.
+---
 
-> **Source of truth**: `astro.config.mjs`, content collections config (`src/content/config.*`), and shared i18n helpers (`slugs.ts`). Always read these before adding or changing blog logic.
+# Astro I18n Blog & Content
+
+> **Source of truth**: `astro.config.mjs`, `src/content.config.ts`, and shared i18n helpers. Always read these before adding or changing blog logic.
+
+## Check These Files First
+
+- `astro.config.mjs` for locale routing, `site`, trailing slashes, and sitemap options.
+- `src/content.config.ts` for blog frontmatter schema.
+- `src/content/blog/<locale>/*.mdx` for current content conventions.
+- `src/i18n/slugs.ts` for supported locales and section homes.
+- `src/i18n/ui.ts` for localized feed metadata and labels.
+- `src/utils/blog-slugs.ts` for date, sequence, slug normalization, and duplicate detection.
+- `src/utils/blog-feed.ts` for RSS item generation.
+- `src/pages/[lang]/blog/index.astro` for blog listing behavior.
+- `src/pages/[lang]/blog/[...slug].astro` for post routes and translation alternates.
+- `src/pages/[lang]/rss.xml.ts` before changing feed behavior.
+- `src/utils/*.test.ts` for the expected utility contracts.
 
 ## 1. Content Collections
 
@@ -9,19 +28,22 @@
   - `description: string`
   - `pubDate: date`
   - `translationKey: string` (shared across language versions)
-  - Optional: `slug: string` (for the `name` part of the URL)
+  - Optional: `slugBase: string` (for the name part of the URL)
+  - Optional: `sequence: positive integer` (for explicit same-day ordering)
+  - Optional: `updatedDate`, `tags`, `draft`, and `canonical`
 - Organize content by language in folder structure, e.g.:
   - `src/content/blog/en/...`
-  - `src/content/blog/it/...`[web:62]
+  - `src/content/blog/de/...`
 
 ## 2. Slug & URL Pattern
 
-- Use one shared helper to derive blog URLs, e.g. `buildBlogSlug(post)`:
+- Use shared helpers in `src/utils/blog-slugs.ts` to derive blog URLs:
   - Input: collection entry + its locale.
   - Output: `YYYYMMDD-N-name` slug.
+  - `createBlogSlugLookup(posts)` must be used when rendering lists/routes so same-day sequence numbers and duplicate detection are applied consistently.
 - Route pattern:
   - `src/pages/[lang]/blog/[...slug].astro` → `/<lang>/blog/YYYYMMDD-N-name/`.
-- Never copy the slug logic into templates; call the shared helper instead.[web:99]
+- Never copy the slug logic into templates; call the shared helper instead.
 
 ## 3. Building getStaticPaths
 
@@ -53,7 +75,7 @@
     - `section` → locale label + `(blog)` (localized label).
     - `home` → locale label + `(home)` / localized variant.
 - When linking to `section` or `home` fallback:
-  - The label must make clear that this is **not** a direct translation.[web:107]
+  - The label must make clear that this is **not** a direct translation.
 
 ## 6. Banner Behaviour (Blog)
 
@@ -68,9 +90,9 @@
 
 - For each blog post, `BaseLayout` should receive `alternates` and render:
   - One `<link rel="alternate" hreflang="...">` per locale.
-  - `x-default` pointing to default-locale home or default-locale blog index, per project decision.[web:8]
+  - `x-default` pointing to the default-locale alternate for the current page when available.
 - Only actual, built URLs should appear in `hreflang` and sitemaps:
-  - No links to hypothetical `/it/...` URLs when the page is not built.[web:56]
+  - No links to hypothetical locale URLs when the page is not built.
 
 ## 8. Adding New Locales
 

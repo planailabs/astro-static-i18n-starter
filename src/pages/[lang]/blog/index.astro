@@ -1,17 +1,20 @@
 ---
 import { getCollection } from 'astro:content'
-import { locales, type SupportedLocale } from '../../../i18n/slugs'
+import type { GetStaticPaths, InferGetStaticParamsType } from 'astro'
+import { locales } from '../../../i18n/slugs'
 import BaseLayout from '../../../layouts/BaseLayout.astro'
 import { buildAlternates } from '../../../utils/i18n'
-import { buildBlogSlug } from '../../../utils/blog-slugs'
+import { createBlogSlugLookup } from '../../../utils/blog-slugs'
 
-export function getStaticPaths() {
+export const getStaticPaths = (() => {
   return locales.map((lang) => ({
     params: { lang },
   }))
-}
+}) satisfies GetStaticPaths
 
-const { lang } = Astro.params as { lang: SupportedLocale }
+type Params = InferGetStaticParamsType<typeof getStaticPaths>
+
+const { lang } = Astro.params as Params
 const alternates = buildAlternates(lang, `/${lang}/blog/`, 'blog', {
   en: '/en/blog/',
   de: '/de/blog/',
@@ -19,13 +22,20 @@ const alternates = buildAlternates(lang, `/${lang}/blog/`, 'blog', {
 
 // Fetch all posts for this language
 const allPosts = await getCollection('blog')
-const localePosts = allPosts.filter((p) => p.id.startsWith(`${lang}/`))
+const slugLookup = createBlogSlugLookup(allPosts)
+const localePosts = allPosts.filter((p) => p.id.startsWith(`${lang}/`) && !p.data.draft)
 
 // Sort by date descending
 localePosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
 ---
 
-<BaseLayout lang={lang} title={`Blog - ${lang.toUpperCase()}`} alternates={alternates}>
+<BaseLayout
+  lang={lang}
+  title={`Blog - ${lang.toUpperCase()}`}
+  description={lang === 'de' ? 'Aktuelle Blogbeiträge auf Deutsch.' : 'Latest blog posts in English.'}
+  alternates={alternates}
+  canonicalPath={`/${lang}/blog/`}
+>
   <div class="container mx-auto px-4 py-12">
     <h1 class="mb-8 text-4xl font-bold">
       {lang === 'de' ? 'Unser Blog' : 'Our Blog'}
@@ -35,7 +45,7 @@ localePosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
         localePosts.map((post) => (
           <article class="rounded-lg bg-white p-6 shadow">
             <h2 class="mb-2 text-2xl font-semibold">
-              <a href={`/${lang}/blog/${buildBlogSlug(post, lang)}/`} class="hover:text-blue-600">
+              <a href={`/${lang}/blog/${slugLookup.get(post.id)}/`} class="hover:text-blue-600">
                 {post.data.title}
               </a>
             </h2>

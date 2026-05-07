@@ -1,6 +1,7 @@
 ---
 import type { Alternate } from '../utils/i18n'
 import { locales } from '../i18n/slugs'
+import { homeLabels, localeNames, sectionLabels } from '../i18n/ui'
 
 interface Props {
   alternates: Alternate[]
@@ -9,21 +10,14 @@ interface Props {
 
 const { alternates, currentLang } = Astro.props
 
-// Helper to get a human-readable name
-const langNames: Record<string, string> = {
-  en: 'English',
-  de: 'Deutsch',
-}
-
 function getLabel(alt: Alternate): string {
-  const name = langNames[alt.lang] || alt.lang
+  const name = localeNames[alt.lang] || alt.lang
   if (alt.fallbackType === 'direct') return name
   if (alt.fallbackType === 'section') {
-    // We could localize '(blog)' based on currentLang or alt.lang
-    const sectionName = alt.section === 'blog' && alt.lang === 'de' ? 'Blog' : alt.section
-    return `${name} (${sectionName})`
+    const sectionName = alt.section ? sectionLabels[alt.section][alt.lang] : ''
+    return sectionName ? `${name} (${sectionName})` : name
   }
-  return `${name} (Home)`
+  return `${name} (${homeLabels[alt.lang]})`
 }
 ---
 
@@ -31,7 +25,7 @@ function getLabel(alt: Alternate): string {
   {
     locales.map((lang) => {
       if (lang === currentLang) {
-        return <span class="border-b-2 border-blue-800 pb-1 font-bold text-blue-800">{langNames[lang]}</span>
+        return <span class="border-b-2 border-blue-800 pb-1 font-bold text-blue-800">{localeNames[lang]}</span>
       }
       const alt = alternates.find((a) => a.lang === lang)
       if (!alt) return null
@@ -40,7 +34,7 @@ function getLabel(alt: Alternate): string {
         <a
           href={alt.url}
           class="pb-1 text-gray-600 transition hover:text-blue-600"
-          title={`Switch to ${langNames[lang]}`}
+          title={`Switch to ${localeNames[lang]}`}
         >
           {getLabel(alt)}
         </a>

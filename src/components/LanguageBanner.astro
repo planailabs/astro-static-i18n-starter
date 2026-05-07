@@ -1,5 +1,6 @@
 ---
 import type { Alternate } from '../utils/i18n'
+import { bannerMessages, homeLabels, localeNames, sectionLabels } from '../i18n/ui'
 
 interface Props {
   alternates: Alternate[]
@@ -19,7 +20,7 @@ const { alternates, currentLang } = Astro.props
   </div>
 </div>
 
-<script is:inline define:vars={{ alternates, currentLang }}>
+<script is:inline define:vars={{ alternates, currentLang, bannerMessages, homeLabels, localeNames, sectionLabels }}>
   document.addEventListener('DOMContentLoaded', () => {
     const banner = document.getElementById('language-banner')
     const message = document.getElementById('banner-message')
@@ -32,7 +33,7 @@ const { alternates, currentLang } = Astro.props
     if (sessionStorage.getItem('lang-banner-dismissed')) return
 
     // Detect browser language
-    const userLangStr = navigator.language || navigator.userLanguage
+    const userLangStr = navigator.languages?.[0] || navigator.language || currentLang
     const userLang = userLangStr.split('-')[0]
 
     // If browser language matches current language, do nothing
@@ -42,24 +43,17 @@ const { alternates, currentLang } = Astro.props
     const alt = alternates.find((a) => a.lang === userLang)
     if (!alt) return
 
-    // Set text based on fallback type
-    let msgText = ''
-    let linkText = ''
-    const langName = userLang.toUpperCase()
+    const langName = localeNames[userLang] || userLang.toUpperCase()
+    const copy = bannerMessages[userLang] || bannerMessages[currentLang]
+    const fallbackCopy = copy[alt.fallbackType]
+    const sectionName = alt.section ? sectionLabels[alt.section]?.[userLang] || alt.section : ''
+    const homeName = homeLabels[userLang] || 'home'
 
-    if (alt.fallbackType === 'direct') {
-      msgText = `This page is available in ${langName}.`
-      linkText = `Switch to ${langName}`
-    } else if (alt.fallbackType === 'section') {
-      msgText = `This content is not available in ${langName}.`
-      linkText = `Go to ${langName} ${alt.section}`
-    } else {
-      msgText = `This page is not available in ${langName}.`
-      linkText = `Go to ${langName} Home`
-    }
+    const formatText = (template) =>
+      template.replace('{locale}', langName).replace('{section}', sectionName).replace('{home}', homeName)
 
-    message.textContent = msgText
-    link.textContent = linkText
+    message.textContent = formatText(fallbackCopy.message)
+    link.textContent = formatText(fallbackCopy.link)
     link.href = alt.url
 
     banner.classList.remove('hidden')
