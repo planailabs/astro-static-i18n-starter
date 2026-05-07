@@ -1,0 +1,5 @@
+# Cloudflare Pages Redirects
+# Docs: https://developers.cloudflare.com/pages/configuration/redirects/
+
+# Example apex to www redirect:
+# https://example.com/* https://www.example.com/:splat 301

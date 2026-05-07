@@ -1,17 +1,44 @@
 ---
-
+import { locales } from '../i18n/slugs';
+// Canonical Root Chooser / Landing Page
+// As per skills: "Root logic must be implemented in src/pages/index.* without relying on runtime server APIs in static mode."
 ---
 
+<!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose your language</title>
+  {/* Add x-default hreflang pointing to here, and specific hreflangs for the prefixed homes */}
+  <link rel="alternate" hreflang="x-default" href="https://example.com/" />
+  {locales.map(lang => (
+    <link rel="alternate" hreflang={lang} href={`https://example.com/${lang}/`} />
+  ))}
+  <script is:inline>
+    // Simple client-side language detection and redirect
+    var userLang = navigator.language || navigator.userLanguage;
+    var langCode = userLang.split('-')[0];
+    var supportedLocales = ['en', 'de'];
+    
+    // Check if user has a preferred language saved
+    var savedLang = sessionStorage.getItem('preferred-lang');
+    if (savedLang && supportedLocales.includes(savedLang)) {
+      window.location.replace('/' + savedLang + '/');
+    } else if (supportedLocales.includes(langCode)) {
+      window.location.replace('/' + langCode + '/');
+    } else {
+      window.location.replace('/en/');
+    }
+  </script>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+  <div class="text-center p-8 bg-white rounded-lg shadow-md">
+    <h1 class="text-2xl font-bold mb-6">Choose your language</h1>
+    <div class="flex gap-4 justify-center">
+      <a href="/en/" class="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition" onclick="sessionStorage.setItem('preferred-lang', 'en')">English</a>
+      <a href="/de/" class="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition" onclick="sessionStorage.setItem('preferred-lang', 'de')">Deutsch</a>
+    </div>
+  </div>
+</body>
 </html>
