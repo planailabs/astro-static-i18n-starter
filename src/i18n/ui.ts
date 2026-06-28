@@ -5,6 +5,16 @@ export const localeNames: Record<SupportedLocale, string> = {
   de: 'Deutsch',
 }
 
+// Site name used for og:site_name and JSON-LD. Replace per project.
+export const siteName = 'Astro i18n Starter'
+
+// BCP-47 locale (`en`) -> Open Graph locale (`en_US`). Adjust the region to taste
+// (e.g. `en_GB`, `de_AT`); used for og:locale and og:locale:alternate.
+export const ogLocale: Record<SupportedLocale, string> = {
+  en: 'en_US',
+  de: 'de_DE',
+}
+
 export const sectionLabels: Record<SectionKey, Record<SupportedLocale, string>> = {
   blog: {
     en: 'blog',

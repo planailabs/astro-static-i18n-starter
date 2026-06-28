@@ -2,6 +2,8 @@
 import type { Alternate } from '../utils/i18n'
 import { buildAbsoluteUrl, buildSeoLinks, getCanonicalPath, getHomeFallbackUrl } from '../utils/i18n'
 import type { SupportedLocale } from '../i18n/slugs'
+import { ogLocale, siteName } from '../i18n/ui'
+import { buildJsonLd } from '../utils/structured-data'
 import LanguageSwitcher from '../components/LanguageSwitcher.astro'
 import LanguageBanner from '../components/LanguageBanner.astro'
 import { Font } from 'astro:assets'
@@ -16,13 +18,51 @@ interface Props {
   description?: string
   canonicalPath?: string
   rssPath?: string
+  /** og:type — `website` for pages/listings, `article` for blog posts. */
+  ogType?: 'website' | 'article'
+  /** Social share image, site-relative (`/og-default.png`) or absolute. */
+  image?: string
+  imageAlt?: string
+  /** Article timestamps (only emitted when ogType === 'article'). */
+  publishedTime?: Date
+  modifiedTime?: Date
+  tags?: string[]
+  /** Set true to keep a page out of search indexes (e.g. 404). */
+  noindex?: boolean
 }
 
-const { title, lang, alternates, description, canonicalPath, rssPath } = Astro.props
+const {
+  title,
+  lang,
+  alternates,
+  description,
+  canonicalPath,
+  rssPath,
+  ogType = 'website',
+  image = '/og-default.png',
+  imageAlt,
+  publishedTime,
+  modifiedTime,
+  tags = [],
+  noindex = false,
+} = Astro.props
 const site = Astro.site ?? new URL('https://example.com')
 const canonicalUrl = buildAbsoluteUrl(canonicalPath ?? getCanonicalPath(Astro.url.pathname, lang), site)
 const seoLinks = buildSeoLinks(alternates, site)
 const currentRssPath = rssPath ?? `/${lang}/rss.xml`
+const imageUrl = buildAbsoluteUrl(image, site)
+const alternateOgLocales = [...new Set(alternates.filter((a) => a.lang !== lang).map((a) => ogLocale[a.lang]))]
+const jsonLd = buildJsonLd({
+  ogType,
+  title,
+  description,
+  canonicalUrl,
+  imageUrl,
+  lang,
+  siteUrl: buildAbsoluteUrl('/', site),
+  publishedTime,
+  modifiedTime,
+})
 ---
 
 <!doctype html>
@@ -30,9 +70,15 @@ const currentRssPath = rssPath ?? `/${lang}/rss.xml`
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <Font cssVariable="--font-inter" preload />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
     <link rel="canonical" href={canonicalUrl} />
     <link
       rel="alternate"
@@ -42,6 +88,35 @@ const currentRssPath = rssPath ?? `/${lang}/rss.xml`
     />
 
     {seoLinks.map((link) => <link rel="alternate" hreflang={link.hreflang} href={link.href} />)}
+
+    {/* Open Graph */}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {alternateOgLocales.map((l) => <meta property="og:locale:alternate" content={l} />)}
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    {
+      ogType === 'article' && (
+        <>
+          {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+          {modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+          {tags.map((tag) => (
+            <meta property="article:tag" content={tag} />
+          ))}
+        </>
+      )
+    }
+
+    {/* Twitter/X reads og:title/description/image as fallback; only the card type has no OG equivalent. */}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   </head>
   <body class="bg-gray-50 font-sans text-gray-900">
     <LanguageBanner alternates={alternates} currentLang={lang} />

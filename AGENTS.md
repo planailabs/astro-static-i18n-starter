@@ -67,6 +67,11 @@ no `/en/` in the sitemap, per-locale RSS, no duplicate `hreflang`).
   - `src/utils/i18n.ts` — fallback, canonical, absolute-URL, and SEO link helpers.
   - `src/utils/blog-slugs.ts` — date-based slug generation + duplicate detection.
   - `src/utils/blog-feed.ts` — RSS item generation.
+  - `src/utils/structured-data.ts` — JSON-LD (`WebSite` / `BlogPosting`).
+- **SEO head**: `BaseLayout.astro` emits canonical, `hreflang`/`x-default`, Open Graph + Twitter
+  Card (per-locale `og:locale`), JSON-LD, and favicons from layout props (`ogType`, `image`,
+  `publishedTime`, …). `og:url` always equals the page canonical. Default social image:
+  `public/og-default.png`. `robots.txt` is generated from `site` by `src/pages/robots.txt.ts`.
 - **Per-page alternates**: routes compute an `alternates` array at build time
   (`direct` / `section` / `home` fallback) and pass it to `BaseLayout`, the Language Switcher, and
   the Language Banner. `hreflang` and sitemaps only ever list actually-built URLs.

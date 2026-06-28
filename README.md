@@ -10,6 +10,8 @@ Static Astro starter for multilingual sites with localized routing, MDX blog con
 - MDX content collections
 - English and German routes
 - Sitemap, canonical links, `hreflang`, and per-locale RSS feeds
+- Open Graph + Twitter Card meta (with per-locale `og:locale`) and JSON-LD (`WebSite` / `BlogPosting`)
+- `robots.txt`, a bilingual 404 page, `_headers` security headers, and a favicon set
 - ESLint, Prettier, Astro type checking, and Vitest
 
 ## Routing
@@ -28,7 +30,11 @@ Static Astro starter for multilingual sites with localized routing, MDX blog con
 - `src/i18n/ui.ts`: localized labels, banner text, and feed metadata
 - `src/utils/i18n.ts`: fallback, canonical, absolute URL, and SEO helpers
 - `src/utils/blog-slugs.ts`: blog slug generation and duplicate detection
+- `src/utils/structured-data.ts`: JSON-LD builder (`WebSite` / `BlogPosting`)
+- `src/layouts/BaseLayout.astro`: `<head>` SEO — canonical, `hreflang`, Open Graph, Twitter, JSON-LD, favicons
 - `src/content.config.ts`: content collection schema
+- `src/pages/robots.txt.ts`: dynamic `robots.txt` (sitemap URL derives from `site`)
+- `public/og-default.png`: default 1200×630 social share image (override per page via the `image` prop)
 - `.agents/*/SKILL.md`: reusable agent guidance for this starter
 
 ## Commands
@@ -42,6 +48,15 @@ npm run preview
 ```
 
 Use `npm run ci` before merging. It runs format check, lint, tests, Astro type checking, and build.
+
+## SEO & social images
+
+`BaseLayout.astro` emits canonical, `hreflang`/`x-default`, Open Graph, Twitter Card, and JSON-LD
+for every page. Pages set `ogType` (`website` | `article`), `image`, `imageAlt`, and article
+timestamps via layout props. All pages share one static `public/og-default.png` (1200×630); pass a
+per-page `image` to override. For per-post generated images, add
+[`astro-og-canvas`](https://github.com/delucis/astro-og-canvas) (build-time, supports Astro 7) and
+point each post's `image` at its generated route — left out by default to keep the starter lean.
 
 ## Skills
 

@@ -1,0 +1,19 @@
+---
+// Static hosts (Cloudflare Pages, Netlify) serve this as /404.html automatically.
+// Bilingual because static output can't detect the visitor's locale server-side.
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout lang="en" title="Page not found · Seite nicht gefunden" alternates={[]} noindex>
+  <div class="container mx-auto px-4 py-24 text-center">
+    <p class="mb-2 text-6xl font-bold">404</p>
+    <h1 class="mb-4 text-2xl font-semibold">Page not found · Seite nicht gefunden</h1>
+    <p class="mx-auto mb-8 max-w-xl text-lg text-gray-600">
+      The page you’re looking for doesn’t exist. · Die gesuchte Seite existiert nicht.
+    </p>
+    <div class="flex justify-center gap-6">
+      <a href="/" class="text-blue-600 hover:underline">English home</a>
+      <a href="/de/" class="text-blue-600 hover:underline">Deutsche Startseite</a>
+    </div>
+  </div>
+</BaseLayout>
