@@ -4,6 +4,7 @@ import { buildAbsoluteUrl, buildSeoLinks, getCanonicalPath, getHomeFallbackUrl }
 import type { SupportedLocale } from '../i18n/slugs'
 import LanguageSwitcher from '../components/LanguageSwitcher.astro'
 import LanguageBanner from '../components/LanguageBanner.astro'
+import { Font } from 'astro:assets'
 
 // Add the global css from Tailwind 4
 import '../styles/global.css'
@@ -29,6 +30,7 @@ const currentRssPath = rssPath ?? `/${lang}/rss.xml`
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <Font cssVariable="--font-inter" preload />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonicalUrl} />

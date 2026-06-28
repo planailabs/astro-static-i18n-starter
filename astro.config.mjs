@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config'
+import { defineConfig, fontProviders } from 'astro/config'
 
 import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
@@ -9,6 +9,20 @@ import compress from 'astro-compress'
 // https://astro.build/config
 export default defineConfig({
   site: 'https://example.com', // Replace with real domain when known
+  // Self-hosted, zero-CLS web fonts (downloaded and optimized at build time —
+  // no runtime request to the font provider). Wired into Tailwind's `--font-sans`
+  // in src/styles/global.css and preloaded via <Font> in BaseLayout.astro.
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: 'Inter',
+      cssVariable: '--font-inter',
+      weights: [400, 500, 600, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+    },
+  ],
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'de'],

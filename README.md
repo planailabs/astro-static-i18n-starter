@@ -6,6 +6,7 @@ Static Astro starter for multilingual sites with localized routing, MDX blog con
 
 - Astro 7 static output
 - Tailwind CSS 4 through `@tailwindcss/vite`
+- Self-hosted Inter via the Astro Fonts API (zero-CLS, no runtime font request)
 - MDX content collections
 - English and German routes
 - Sitemap, canonical links, `hreflang`, and per-locale RSS feeds

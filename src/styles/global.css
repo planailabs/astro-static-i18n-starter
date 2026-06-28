@@ -1,1 +1,8 @@
 @import 'tailwindcss';
+
+/* Route Tailwind's `font-sans` to the self-hosted Inter face configured in
+   astro.config.mjs (cssVariable `--font-inter`). Every existing `font-sans`
+   utility upgrades automatically; the generics are a safety fallback. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
