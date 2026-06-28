@@ -6,9 +6,11 @@ import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import compress from 'astro-compress'
 
+const site = 'https://example.com' // Replace with real domain when known
+
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://example.com', // Replace with real domain when known
+  site,
   // Self-hosted, zero-CLS web fonts (downloaded and optimized at build time —
   // no runtime request to the font provider). Wired into Tailwind's `--font-sans`
   // in src/styles/global.css and preloaded via <Font> in BaseLayout.astro.
@@ -34,7 +36,9 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !page.endsWith('/en/'),
+      // Exclude only the `/en/` home alias (canonical lives at `/`). Exact-URL
+      // match, not a suffix test, so deeper pages ending in `/en/` aren't dropped.
+      filter: (page) => page !== new URL('/en/', site).href,
       i18n: {
         defaultLocale: 'en',
         locales: {

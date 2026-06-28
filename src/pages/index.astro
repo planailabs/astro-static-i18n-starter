@@ -1,24 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { buildAlternates } from '../utils/i18n'
+import { defaultLocale } from '../i18n/slugs'
+import { pages } from '../i18n/ui'
 
-const lang = 'en'
+const lang = defaultLocale
 const alternates = buildAlternates(lang, '/', undefined, {
   en: '/',
   de: '/de/',
 })
+const t = pages[lang].home
 ---
 
-<BaseLayout
-  lang={lang}
-  title="Home - EN"
-  description="Homepage for the static Astro i18n starter."
-  alternates={alternates}
-  canonicalPath="/"
->
+<BaseLayout lang={lang} title={t.title} description={t.description} alternates={alternates} canonicalPath="/">
   <div class="container mx-auto px-4 py-12">
-    <h1 class="mb-4 text-4xl font-bold">Welcome to our website</h1>
-    <p class="text-lg">This is the homepage in the static Astro starter.</p>
-    <a href="/en/blog/" class="mt-6 inline-block text-blue-600 hover:underline">Go to Blog</a>
+    <h1 class="mb-4 text-4xl font-bold">{t.heading}</h1>
+    <p class="text-lg">{t.intro}</p>
+    <a href={`/${lang}/blog/`} class="mt-6 inline-block text-blue-600 hover:underline">{t.blogCta}</a>
   </div>
 </BaseLayout>

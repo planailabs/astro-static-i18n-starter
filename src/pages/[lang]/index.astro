@@ -2,6 +2,7 @@
 import { defaultLocale, locales, type SupportedLocale } from '../../i18n/slugs'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { buildAlternates } from '../../utils/i18n'
+import { pages } from '../../i18n/ui'
 
 export function getStaticPaths() {
   return locales.map((lang) => ({
@@ -15,30 +16,13 @@ const alternates = buildAlternates(lang, currentUrl, undefined, {
   en: '/',
   de: '/de/',
 })
+const t = pages[lang].home
 ---
 
-<BaseLayout
-  lang={lang}
-  title={`Home - ${lang.toUpperCase()}`}
-  description={lang === 'de'
-    ? 'Startseite des statischen Astro i18n Starters.'
-    : 'Homepage for the static Astro i18n starter.'}
-  alternates={alternates}
-  canonicalPath={currentUrl}
->
+<BaseLayout lang={lang} title={t.title} description={t.description} alternates={alternates} canonicalPath={currentUrl}>
   <div class="container mx-auto px-4 py-12">
-    <h1 class="mb-4 text-4xl font-bold">
-      {lang === 'de' ? 'Willkommen auf unserer Webseite' : 'Welcome to our website'}
-    </h1>
-    <p class="text-lg">
-      {
-        lang === 'de'
-          ? 'Dies ist die Startseite im statischen Astro Starter.'
-          : 'This is the homepage in the static Astro starter.'
-      }
-    </p>
-    <a href={`/${lang}/blog/`} class="mt-6 inline-block text-blue-600 hover:underline">
-      {lang === 'de' ? 'Zum Blog' : 'Go to Blog'}
-    </a>
+    <h1 class="mb-4 text-4xl font-bold">{t.heading}</h1>
+    <p class="text-lg">{t.intro}</p>
+    <a href={`/${lang}/blog/`} class="mt-6 inline-block text-blue-600 hover:underline">{t.blogCta}</a>
   </div>
 </BaseLayout>

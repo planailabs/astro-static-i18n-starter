@@ -1,10 +1,11 @@
 ---
 import type { Alternate } from '../utils/i18n'
+import type { SupportedLocale } from '../i18n/slugs'
 import { bannerMessages, homeLabels, localeNames, sectionLabels } from '../i18n/ui'
 
 interface Props {
   alternates: Alternate[]
-  currentLang: string
+  currentLang: SupportedLocale
 }
 
 const { alternates, currentLang } = Astro.props

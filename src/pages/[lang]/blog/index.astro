@@ -5,6 +5,7 @@ import { locales } from '../../../i18n/slugs'
 import BaseLayout from '../../../layouts/BaseLayout.astro'
 import { buildAlternates } from '../../../utils/i18n'
 import { createBlogSlugLookup } from '../../../utils/blog-slugs'
+import { pages } from '../../../i18n/ui'
 
 export const getStaticPaths = (() => {
   return locales.map((lang) => ({
@@ -27,25 +28,33 @@ const localePosts = allPosts.filter((p) => p.id.startsWith(`${lang}/`) && !p.dat
 
 // Sort by date descending
 localePosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+
+const t = pages[lang].blogIndex
+
+// Resolve each post's slug up front so a lookup miss fails loudly at build time
+// rather than emitting a broken `/blog/undefined/` href.
+const postLinks = localePosts.map((post) => {
+  const slug = slugLookup.get(post.id)
+  if (!slug) throw new Error(`Missing blog slug for "${post.id}".`)
+  return { post, href: `/${lang}/blog/${slug}/` }
+})
 ---
 
 <BaseLayout
   lang={lang}
-  title={`Blog - ${lang.toUpperCase()}`}
-  description={lang === 'de' ? 'Aktuelle Blogbeiträge auf Deutsch.' : 'Latest blog posts in English.'}
+  title={t.title}
+  description={t.description}
   alternates={alternates}
   canonicalPath={`/${lang}/blog/`}
 >
   <div class="container mx-auto px-4 py-12">
-    <h1 class="mb-8 text-4xl font-bold">
-      {lang === 'de' ? 'Unser Blog' : 'Our Blog'}
-    </h1>
+    <h1 class="mb-8 text-4xl font-bold">{t.heading}</h1>
     <div class="grid gap-6">
       {
-        localePosts.map((post) => (
+        postLinks.map(({ post, href }) => (
           <article class="rounded-lg bg-white p-6 shadow">
             <h2 class="mb-2 text-2xl font-semibold">
-              <a href={`/${lang}/blog/${slugLookup.get(post.id)}/`} class="hover:text-blue-600">
+              <a href={href} class="hover:text-blue-600">
                 {post.data.title}
               </a>
             </h2>
@@ -54,11 +63,7 @@ localePosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
           </article>
         ))
       }
-      {
-        localePosts.length === 0 && (
-          <p>{lang === 'de' ? 'Noch keine Beiträge vorhanden.' : 'No posts available yet.'}</p>
-        )
-      }
+      {localePosts.length === 0 && <p>{t.empty}</p>}
     </div>
   </div>
 </BaseLayout>

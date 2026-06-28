@@ -44,7 +44,7 @@ function getBlogPostName(post: BlogPost): string {
 }
 
 function getExplicitSequence(post: BlogPost): number | undefined {
-  return (post.data as { sequence?: number }).sequence
+  return post.data.sequence
 }
 
 function buildBlogSlugFromParts({ dateKey, sequence, name }: BlogSlugParts): string {

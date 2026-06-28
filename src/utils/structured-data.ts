@@ -23,7 +23,10 @@ export function buildJsonLd(input: JsonLdInput): Record<string, unknown> {
   const { ogType, title, description, canonicalUrl, imageUrl, lang, siteUrl, publishedTime, modifiedTime } = input
 
   if (ogType === 'article') {
-    const published = publishedTime ?? new Date(0)
+    // `datePublished` is only emitted when we actually have a date. Defaulting a
+    // missing date to the Unix epoch would silently ship "1970-01-01" to crawlers;
+    // omitting it instead makes Google's rich-result test flag the gap so the
+    // missing `publishedTime` gets noticed and fixed.
     return {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -33,8 +36,8 @@ export function buildJsonLd(input: JsonLdInput): Record<string, unknown> {
       mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
       url: canonicalUrl,
       image: imageUrl,
-      datePublished: published.toISOString(),
-      dateModified: (modifiedTime ?? published).toISOString(),
+      ...(publishedTime ? { datePublished: publishedTime.toISOString() } : {}),
+      ...((modifiedTime ?? publishedTime) ? { dateModified: (modifiedTime ?? publishedTime)!.toISOString() } : {}),
       author: { '@type': 'Organization', name: siteName, url: siteUrl },
       publisher: { '@type': 'Organization', name: siteName, url: siteUrl },
     }

@@ -33,10 +33,17 @@ export const getStaticPaths = (async (): Promise<BlogPostPath[]> => {
       for (const targetLang of locales) {
         if (targetLang === lang) continue
 
-        const twin = posts.find(
+        const twins = posts.filter(
           (p) =>
             p.id.startsWith(`${targetLang}/`) && !p.data.draft && p.data.translationKey === post.data.translationKey,
         )
+        if (twins.length > 1) {
+          throw new Error(
+            `Duplicate translationKey "${post.data.translationKey}" in locale "${targetLang}": ` +
+              `${twins.map((p) => p.id).join(', ')}. translationKey must be unique per locale.`,
+          )
+        }
+        const twin = twins[0]
         if (twin) {
           translations[targetLang] = `/${targetLang}/blog/${slugLookup.get(twin.id)}/`
         }

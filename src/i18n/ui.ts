@@ -73,6 +73,48 @@ export const bannerMessages: Record<
   },
 }
 
+// User-facing copy for the built-in pages. This is the single place to localize
+// page text — pages should read from here instead of inlining `lang === '…'`
+// ternaries (which silently break the moment a third locale is added).
+export const pages: Record<
+  SupportedLocale,
+  {
+    home: { title: string; description: string; heading: string; intro: string; blogCta: string }
+    blogIndex: { title: string; description: string; heading: string; empty: string }
+  }
+> = {
+  en: {
+    home: {
+      title: 'Home',
+      description: 'Homepage for the static Astro i18n starter.',
+      heading: 'Welcome to our website',
+      intro: 'This is the homepage in the static Astro starter.',
+      blogCta: 'Go to Blog',
+    },
+    blogIndex: {
+      title: 'Blog',
+      description: 'Latest blog posts in English.',
+      heading: 'Our Blog',
+      empty: 'No posts available yet.',
+    },
+  },
+  de: {
+    home: {
+      title: 'Startseite',
+      description: 'Startseite des statischen Astro i18n Starters.',
+      heading: 'Willkommen auf unserer Webseite',
+      intro: 'Dies ist die Startseite im statischen Astro Starter.',
+      blogCta: 'Zum Blog',
+    },
+    blogIndex: {
+      title: 'Blog',
+      description: 'Aktuelle Blogbeiträge auf Deutsch.',
+      heading: 'Unser Blog',
+      empty: 'Noch keine Beiträge vorhanden.',
+    },
+  },
+}
+
 export const feedMeta: Record<SupportedLocale, { title: string; description: string }> = {
   en: {
     title: 'Astro i18n Starter Blog',
