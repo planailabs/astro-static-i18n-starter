@@ -48,6 +48,7 @@ pnpm preview
 ```
 
 Use `pnpm run ci` before merging. It runs format check, lint, tests, Astro type checking, and build.
+The same gate runs on every push and pull request via GitHub Actions (`.github/workflows/ci.yml`).
 
 ## SEO & social images
 
