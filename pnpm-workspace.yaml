@@ -5,3 +5,10 @@
 allowBuilds:
   esbuild: true
   sharp: true
+
+minimumReleaseAgeExclude:
+  - prettier@3.9.1
+
+# Force a single, patched yaml across the transitive tree.
+overrides:
+  yaml: ^2.8.4

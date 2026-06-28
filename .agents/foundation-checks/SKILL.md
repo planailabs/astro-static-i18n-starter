@@ -9,7 +9,7 @@ Run this skill as a final gate for foundation work in this starter.
 
 ## Check These Files First
 
-- `package.json` and `package-lock.json` for scripts, dependencies, engines, and overrides.
+- `package.json` and `pnpm-lock.yaml` for scripts, dependencies, and engines; `pnpm-workspace.yaml` for dependency `overrides` and allowed build scripts.
 - `astro.config.mjs` for `site`, i18n routing, sitemap, Tailwind, MDX, and compression.
 - `tsconfig.json`, `eslint.config.js`, and `.prettierrc` for validation behavior.
 - `src/content.config.ts` and `src/content/blog/**` for content schema and sample frontmatter.
@@ -24,12 +24,12 @@ Run this skill as a final gate for foundation work in this starter.
 Run these from the repo root:
 
 ```sh
-npm run format:check
-npm run lint
-npm run test
-npm run check
-npm run build
-npm audit --audit-level=moderate
+pnpm run format:check
+pnpm run lint
+pnpm run test
+pnpm run check
+pnpm run build
+pnpm audit --audit-level=moderate
 ```
 
 Expected result:
@@ -43,7 +43,7 @@ Expected result:
 
 ## Build Artifact Spot Checks
 
-After `npm run build`, inspect generated files rather than assuming:
+After `pnpm run build`, inspect generated files rather than assuming:
 
 ```sh
 rg -n "canonical|hreflang|application/rss\\+xml" dist -g "*.html"

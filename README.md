@@ -40,14 +40,14 @@ Static Astro starter for multilingual sites with localized routing, MDX blog con
 ## Commands
 
 ```sh
-npm install
-npm run dev
-npm run ci
-npm run build
-npm run preview
+pnpm install
+pnpm dev
+pnpm run ci
+pnpm build
+pnpm preview
 ```
 
-Use `npm run ci` before merging. It runs format check, lint, tests, Astro type checking, and build.
+Use `pnpm run ci` before merging. It runs format check, lint, tests, Astro type checking, and build.
 
 ## SEO & social images
 

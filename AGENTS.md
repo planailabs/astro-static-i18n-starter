@@ -14,7 +14,7 @@ cloud/VM agents work it together.
 1. Read this file and the relevant skill **before** changing anything (see the table below).
    Skills under `.agents/` are **not** auto-loaded — open them deliberately.
 2. Make the smallest change that does the job. One logical change per commit.
-3. Before pushing, the tree must be green: `npm run ci`.
+3. Before pushing, the tree must be green: `pnpm run ci`.
 
 ## This is a starter — adapt, don't assume
 
@@ -45,14 +45,14 @@ Each skill lists the exact files to inspect first. Read the one matching your ta
 ## Commands
 
 ```sh
-npm install
-npm run dev       # local dev server
-npm run ci        # format:check + lint + test + check + build — the green gate
-npm run build     # static output to dist/
-npm run preview   # serve the built site
+pnpm install
+pnpm dev          # local dev server
+pnpm run ci       # format:check + lint + test + check + build — the green gate
+pnpm build        # static output to dist/
+pnpm preview      # serve the built site
 ```
 
-Run `npm run ci` before every push. For foundation-touching work (i18n, routing, content
+Run `pnpm run ci` before every push. For foundation-touching work (i18n, routing, content
 schema, SEO, deps), also run the `foundation-checks` gate and spot-check `dist/` (canonical `/`,
 no `/en/` in the sitemap, per-locale RSS, no duplicate `hreflang`).
 
@@ -91,7 +91,8 @@ no `/en/` in the sitemap, per-locale RSS, no duplicate `hreflang`).
 
 ## Conventions
 
-- **Node** ≥ 22.12 (see `package.json` `engines`).
+- **Node** ≥ 22.12 (see `package.json` `engines`); **pnpm** is the package manager (pinned via
+  `packageManager` in `package.json`). Use `pnpm`, never `npm`/`yarn` — only `pnpm-lock.yaml` is committed.
 - Don't commit build/machine artifacts: `dist/`, `.astro/`, `node_modules/`, `.env`, `.DS_Store`.
 - Don't hardcode locales or URL patterns in components — import from `src/i18n/` and the shared
   helpers in `src/utils/`.
