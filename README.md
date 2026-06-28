@@ -4,7 +4,7 @@ Static Astro starter for multilingual sites with localized routing, MDX blog con
 
 ## Stack
 
-- Astro 6 static output
+- Astro 7 static output
 - Tailwind CSS 4 through `@tailwindcss/vite`
 - MDX content collections
 - English and German routes
@@ -28,7 +28,7 @@ Static Astro starter for multilingual sites with localized routing, MDX blog con
 - `src/utils/i18n.ts`: fallback, canonical, absolute URL, and SEO helpers
 - `src/utils/blog-slugs.ts`: blog slug generation and duplicate detection
 - `src/content.config.ts`: content collection schema
-- `.agent/*/SKILL.md`: reusable agent guidance for this starter
+- `.agents/*/SKILL.md`: reusable agent guidance for this starter
 
 ## Commands
 
@@ -44,4 +44,4 @@ Use `npm run ci` before merging. It runs format check, lint, tests, Astro type c
 
 ## Skills
 
-Project skills live in `.agent/`. Before changing i18n, routing, blog content, mobile layout, or foundation checks, read the matching skill first. Each skill lists the files that should be inspected before making changes.
+Project skills live in `.agents/` and agent instructions in [`AGENTS.md`](AGENTS.md). Before changing i18n, routing, blog content, mobile layout, or foundation checks, read the matching skill first. Each skill lists the files that should be inspected before making changes.

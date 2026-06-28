@@ -16,7 +16,7 @@ Run this skill as a final gate for foundation work in this starter.
 - `src/i18n/slugs.ts`, `src/i18n/ui.ts`, `src/utils/i18n.ts`, `src/utils/blog-slugs.ts`, and `src/utils/blog-feed.ts` for shared contracts.
 - `src/layouts/BaseLayout.astro`, `src/components/LanguageSwitcher.astro`, and `src/components/LanguageBanner.astro` for generated head tags and locale UI.
 - `src/pages/index.astro`, `src/pages/[lang]/index.astro`, `src/pages/[lang]/blog/index.astro`, `src/pages/[lang]/blog/[...slug].astro`, and `src/pages/[lang]/rss.xml.ts` for static route output.
-- `.agent/*/SKILL.md` when reusable agent guidance changes.
+- `.agents/*/SKILL.md` when reusable agent guidance changes.
 
 ## Required Commands
 
