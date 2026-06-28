@@ -1,0 +1,7 @@
+# Dependencies whose lifecycle (build) scripts are allowed to run.
+# pnpm blocks postinstall scripts by default; these two need them:
+#   - esbuild: compiles its native binary
+#   - sharp:   fetches/builds its libvips image-processing bindings
+allowBuilds:
+  esbuild: true
+  sharp: true

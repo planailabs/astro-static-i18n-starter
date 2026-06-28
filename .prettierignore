@@ -1,0 +1,5 @@
+# Generated and vendored files — not ours to format
+pnpm-lock.yaml
+dist/
+.astro/
+node_modules/
